@@ -15,7 +15,7 @@ pipeline {
     }
 
     environment {
-        PATH = "/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
+        PATH = "/opt/homebrew/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:${env.HOME}/.docker/bin:${env.PATH}"
         GRID_URL = 'http://localhost:4444'
     }
 
@@ -66,7 +66,7 @@ pipeline {
         always {
             sh 'mvn allure:report || true'
             archiveArtifacts(
-                artifacts: 'target/allure-results/**, target/site/allure-maven/**, target/cucumber-report.html, target/cucumber.json, target/logs/framework.log',
+                artifacts: 'target/allure-results/**, target/site/allure-maven-plugin/**, target/cucumber-report.html, target/cucumber.json, target/logs/framework.log',
                 allowEmptyArchive: true
             )
             sh 'docker compose down || true'
