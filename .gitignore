@@ -1,0 +1,6 @@
+target/
+.allure/
+.DS_Store
+.idea/
+*.iml
+.vscode/
