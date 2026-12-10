@@ -1,5 +1,7 @@
 package com.endava.saucedemo.hooks;
 
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -9,6 +11,7 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,6 +34,7 @@ public class Hooks {
     @Before
     public void setUp(Scenario scenario) {
         boolean headless = Boolean.parseBoolean(ConfigReader.get("headless"));
+        String gridUrl = ConfigReader.getOrDefault("gridUrl", "");
         ChromeOptions options = new ChromeOptions();
 
         // Suppress password-manager prompts in the automated browser session.
@@ -45,9 +49,23 @@ public class Hooks {
             options.addArguments("--window-size=1440,900");
         }
 
-        log.info("Starting scenario: {} | headless={}", scenario.getName(), headless);
+        WebDriver driver;
+        if (!gridUrl.isBlank()) {
+            options.addArguments("--no-sandbox");
+            options.addArguments("--disable-dev-shm-usage");
+            log.info("Starting scenario: {} | headless={} | gridUrl={}",
+                    scenario.getName(), headless, gridUrl);
+            try {
+                driver = new RemoteWebDriver(URI.create(gridUrl).toURL(), options);
+            } catch (MalformedURLException exception) {
+                throw new IllegalArgumentException("Invalid gridUrl: " + gridUrl, exception);
+            }
+        } else {
+            log.info("Starting scenario: {} | headless={} | local Chrome",
+                    scenario.getName(), headless);
+            driver = new ChromeDriver(options);
+        }
 
-        WebDriver driver = new ChromeDriver(options);
         context.setDriver(driver);
 
         if (!headless) {

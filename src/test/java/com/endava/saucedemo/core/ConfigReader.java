@@ -25,12 +25,26 @@ public final class ConfigReader {
     }
 
     public static String get(String key) {
-        String value = PROPERTIES.getProperty(key);
+        String value = getOrDefault(key, null);
 
-        if (value == null || value.isBlank()) {
+        if (value == null) {
             throw new IllegalArgumentException("Missing configuration value: " + key);
         }
 
-        return value.trim();
+        return value;
+    }
+
+    public static String getOrDefault(String key, String defaultValue) {
+        String systemValue = System.getProperty(key);
+        if (systemValue != null && !systemValue.isBlank()) {
+            return systemValue.trim();
+        }
+
+        String fileValue = PROPERTIES.getProperty(key);
+        if (fileValue != null && !fileValue.isBlank()) {
+            return fileValue.trim();
+        }
+
+        return defaultValue;
     }
 }
